@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Manager Vault</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:800px;
+    background:#fff;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+h1{
+    text-align:center;
+    color:#333;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:16px;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin-top:10px;
+}
+
+.save{
+    background:green;
+    color:white;
+}
+
+.clear{
+    background:red;
+    color:white;
+    margin-left:10px;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+table th{
+    background:#007BFF;
+    color:white;
+    padding:10px;
+}
+
+table td{
+    padding:10px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
+.deleteBtn{
+    background:red;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.showBtn{
+    background:orange;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.footer{
+    margin-top:20px;
+    text-align:center;
+    color:gray;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Password Manager Vault</h1>
+
+<input type="text" id="website" placeholder="Website">
+
+<input type="text" id="username" placeholder="Username or Email">
+
+<input type="password" id="password" placeholder="Password">
+
+<button class="save" onclick="savePassword()">Save Password</button>
+
+<button class="clear" onclick="clearVault()">Clear Vault</button>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Website</th>
+
+<th>Username</th>
+
+<th>Password</th>
+
+<th>Show</th>
+
+<th>Delete</th>
+
+</tr>
+
+</thead>
+
+<tbody id="passwordTable">
+
+</tbody>
+
+</table>
+
+<div class="footer">
+Simple Password Manager using HTML, CSS & JavaScript
+</div>
+
+</div>
+
+<script>
+
+displayPasswords();
+
+function savePassword(){
+
+let website=document.getElementById("website").value;
+let username=document.getElementById("username").value;
+let password=document.getElementById("password").value;
+
+if(website=="" || username=="" || password==""){
+
+alert("Please fill all fields");
+
+return;
+
+}
+
+let passwords=JSON.parse(localStorage.getItem("passwords")) || [];
+
+passwords.push({
+
+website:website,
+username:username,
+password:password
+
+});
+
+localStorage.setItem("passwords",JSON.stringify(passwords));
+
+document.getElementById("website").value="";
+document.getElementById("username").value="";
+document.getElementById("password").value="";
+
+displayPasswords();
+
+}
+
+function displayPasswords(){
+
+let passwords=JSON.parse(localStorage.getItem("passwords")) || [];
+
+let html="";
+
+passwords.forEach(function(item,index){
+
+html+=`
+
+<tr>
+
+<td>${item.website}</td>
+
+<td>${item.username}</td>
+
+<td id="pass${index}">********</td>
+
+<td>
+
+<button class="showBtn" onclick="togglePassword(${index},'${item.password}')">
+
+Show
+
+</button>
+
+</td>
+
+<td>
+
+<button class="deleteBtn" onclick="deletePassword(${index})">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("passwordTable").innerHTML=html;
+
+}
+
+function togglePassword(index,password){
+
+let cell=document.getElementById("pass"+index);
+
+if(cell.innerHTML=="********"){
+
+cell.innerHTML=password;
+
+}else{
+
+cell.innerHTML="********";
+
+}
+
+}
+
+function deletePassword(index){
+
+let passwords=JSON.parse(localStorage.getItem("passwords")) || [];
+
+passwords.splice(index,1);
+
+localStorage.setItem("passwords",JSON.stringify(passwords));
+
+displayPasswords();
+
+}
+
+function clearVault(){
+
+if(confirm("Delete all saved passwords?")){
+
+localStorage.removeItem("passwords");
+
+displayPasswords();
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
